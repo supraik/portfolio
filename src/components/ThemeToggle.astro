@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+---
+<button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+  <span class="theme-toggle__icon theme-toggle__icon--sun"><Icon name="sun" /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--moon"><Icon name="moon" /></span>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const root = document.documentElement;
+  const sync = () => btn?.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+  sync();
+  btn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    sync();
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .theme-toggle__icon :global(svg) { width: 18px; height: 18px; }
+  :global([data-theme='dark']) .theme-toggle__icon--moon,
+  :global([data-theme='light']) .theme-toggle__icon--sun { display: none; }
+</style>

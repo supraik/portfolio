@@ -1,0 +1,77 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { profile } from '../content/site';
+const nav = [
+  { href: '/#about', label: 'about' },
+  { href: '/#skills', label: 'skills' },
+  { href: '/#projects', label: 'projects' },
+  { href: '/#experience', label: 'experience' },
+  { href: '/#contact', label: 'contact' },
+];
+const handle = profile.name.split(' ')[0].toLowerCase();
+---
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="topbar__brand mono" href="/" aria-label={`${profile.name} — home`}>
+      <span class="topbar__prompt" aria-hidden="true">~/</span>{handle}
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <ul>
+        {nav.map((n) => <li><a class="mono" href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+  }
+  .topbar__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topbar__prompt { color: var(--accent); }
+  .topbar__nav {
+    margin-left: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar__nav::-webkit-scrollbar { display: none; }
+  .topbar__nav ul { display: flex; gap: 0.25rem; list-style: none; }
+  .topbar__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topbar__nav a:hover { color: var(--accent); }
+  @media (max-width: 40rem) {
+    .topbar__inner { flex-wrap: wrap; gap: 0 0.5rem; }
+    .topbar__nav { order: 3; width: 100%; margin-left: 0; border-top: 1px solid var(--border); }
+    .topbar__nav ul { gap: 0; justify-content: space-between; }
+    .topbar__nav a { padding: 0 0.3rem; font-size: 0.75rem; }
+    :global(.theme-toggle) { margin-left: auto; }
+  }
+</style>

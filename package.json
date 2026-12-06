@@ -13,7 +13,9 @@
     "types": "wrangler types",
     "db:migrate:local": "wrangler d1 migrations apply portfolio-analytics --local",
     "db:migrate:remote": "wrangler d1 migrations apply portfolio-analytics --remote",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && astro build && playwright test"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
@@ -24,7 +26,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@cloudflare/workers-types": "^5.20261203.1",
+    "@playwright/test": "^1.65.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.0"

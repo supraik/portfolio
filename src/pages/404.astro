@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="404 — not found" noindex>
+  <section class="container nf">
+    <p class="mono nf__code">HTTP/1.1 404 Not Found</p>
+    <h1>This route doesn't exist.</h1>
+    <p>The page may have moved, or the link was mistyped.</p>
+    <a class="btn btn--primary" href="/">Back to home</a>
+  </section>
+</Base>
+<style>
+  .nf { padding-block: 6rem 2rem; }
+  .nf__code { color: var(--accent); margin-bottom: 0.75rem; }
+  .nf h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: 0.75rem; }
+  .nf p { color: var(--text-muted); margin-bottom: 1.5rem; }
+</style>

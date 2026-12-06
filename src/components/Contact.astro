@@ -1,0 +1,47 @@
+---
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { profile, contactBlurb } from '../content/site';
+---
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container contact">
+    <SectionHead id="contact" index="06" title="Contact" hint="ping supratik" />
+    <div class="contact__grid">
+      <div>
+        <p class="contact__lead">{contactBlurb}</p>
+        <ul class="contact__links">
+          <li>
+            <a class="btn btn--primary" href={`mailto:${profile.email}`} data-track="email">
+              <Icon name="mail" /> {profile.email}
+            </a>
+          </li>
+          <li>
+            <a class="btn" href={profile.linkedin.href} rel="me noopener" data-track="linkedin">
+              <Icon name="linkedin" /> LinkedIn
+            </a>
+          </li>
+          <li>
+            <a class="btn" href={profile.github.href} rel="me noopener" data-track="github">
+              <Icon name="github" /> GitHub
+            </a>
+          </li>
+          <li>
+            <a class="btn" href={profile.resume.href} download={profile.resume.filename} data-track="resume_download">
+              <Icon name="download" /> Resume (PDF)
+            </a>
+          </li>
+        </ul>
+      </div>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact__grid { display: grid; gap: 2rem; }
+  @media (min-width: 56rem) {
+    .contact__grid:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; }
+  }
+  .contact__lead { max-width: 52ch; font-size: 1.1rem; margin-bottom: 1.5rem; }
+  .contact__links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+</style>

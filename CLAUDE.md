@@ -23,6 +23,8 @@ and a password-protected dashboard. **Everything must stay on free tiers.**
 | `npm run preview` | build + `wrangler dev` (closest to production) |
 | `npm run check` | `astro check` (types) |
 | `npm test` | Vitest unit/integration tests |
+| `npm run test:e2e` | Playwright + axe browser tests (needs `npm run build` first; uses installed Chrome) |
+| `npm run test:all` | unit tests → build → e2e |
 | `npm run db:migrate:local` / `:remote` | apply D1 migrations |
 | `npm run types` | regenerate `worker-configuration.d.ts` after editing `wrangler.jsonc` |
 | `npm run deploy` | build + `wrangler deploy` |
@@ -63,7 +65,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 
 ## Phases
 1. ✅ Scaffold + content
-2. Design + sections
+2. ✅ Design + sections
 3. GitHub integration
 4. Tracking endpoint + storage
 5. Notifications
@@ -78,3 +80,4 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 - Skills: no DevOps/Cloud skills on the resume (group named "Tools & Infra" for now).
 - GitHub repo for this project: new repo, or replace existing `supraik/portfolio`?
 - Cloudflare + Resend accounts to be created at deploy time (README will guide).
+- Contact blurb in `site.ts` (`contactBlurb`) is a draft, needs review.

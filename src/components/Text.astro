@@ -1,0 +1,8 @@
+---
+// Renders a content string; anything marked TODO(supratik) is highlighted
+// so unconfirmed content is impossible to miss on the page.
+interface Props { value: string }
+const { value } = Astro.props;
+const isTodo = value.includes('TODO(supratik)');
+---
+{isTodo ? <span class="todo" data-todo>{value}</span> : value}

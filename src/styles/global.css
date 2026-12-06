@@ -1,0 +1,228 @@
+/* ============================================================
+   Design tokens
+   Theme: quiet "systems" aesthetic — mono accents, log-style
+   labels, status-line header. Readability first.
+   ============================================================ */
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --radius: 6px;
+  --maxw: 68rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --space-section: clamp(4rem, 9vw, 7rem);
+}
+
+/* Dark (default) */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0e13;
+  --bg-raised: #11161e;
+  --bg-inset: #0e1219;
+  --border: #222a36;
+  --border-strong: #2f3a4a;
+  --text: #e6e9ee;
+  --text-muted: #9aa5b4;   /* 7.4:1 on --bg */
+  --text-faint: #7d8898;   /* 5.2:1 on --bg */
+  --accent: #5fd4a4;       /* 10:1 on --bg */
+  --accent-strong: #8be6c0;
+  --accent-ink: #062018;   /* text on accent background */
+  --warn: #f0b451;
+  --todo-bg: #3a2a07;
+  --todo-text: #ffd27a;
+  --focus: #8be6c0;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.02), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f2;
+  --bg-raised: #ffffff;
+  --bg-inset: #efede6;
+  --border: #dedad0;
+  --border-strong: #c9c3b5;
+  --text: #16191f;
+  --text-muted: #4a515c;   /* 8.1:1 on --bg */
+  --text-faint: #5d6570;   /* 5.8:1 on --bg */
+  --accent: #0b6e4f;       /* 6.1:1 on --bg */
+  --accent-strong: #08573e;
+  --accent-ink: #ffffff;
+  --warn: #8a5a00;
+  --todo-bg: #fff1c9;
+  --todo-text: #6b4500;
+  --focus: #0b6e4f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+ul { margin: 0; padding: 0; }
+img, svg { display: block; max-width: 100%; }
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover { color: var(--accent-strong); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.mono { font-family: var(--font-mono); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.skip-link:focus { top: 0.75rem; color: var(--accent-ink); }
+
+/* Visible marker for unconfirmed content */
+.todo {
+  background: var(--todo-bg);
+  color: var(--todo-text);
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  padding: 0 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: 500 0.95rem/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--text); }
+.btn svg { width: 1.05em; height: 1.05em; flex: none; }
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn--primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+
+/* ============================================================
+   Sections
+   ============================================================ */
+.section { padding-block: var(--space-section) 0; }
+.section:last-of-type { padding-bottom: var(--space-section); }
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin-bottom: 2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.section__index {
+  font: 500 0.8rem/1 var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.section__title {
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  letter-spacing: -0.01em;
+}
+.section__hint {
+  margin-left: auto;
+  font: 0.8rem/1 var(--font-mono);
+  color: var(--text-faint);
+}
+
+/* Tags / chips */
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; }
+.tag {
+  font: 0.8rem/1.2 var(--font-mono);
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  background: var(--bg-inset);
+}
+
+/* Cards */
+.card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

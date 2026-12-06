@@ -1,0 +1,48 @@
+---
+// About + Skills sections.
+import SectionHead from './SectionHead.astro';
+import Text from './Text.astro';
+import { about, skills } from '../content/site';
+---
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHead id="about" index="01" title="About" hint="cat about.md" />
+    <div class="about">
+      {about.map((p) => <p><Text value={p} /></p>)}
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="container">
+    <SectionHead id="skills" index="02" title="Skills" hint="ls ./skills" />
+    <div class="skills">
+      {skills.map((g) => (
+        <div class="skills__group">
+          <h3 class="skills__name mono">{g.group}</h3>
+          <ul class="tags">{g.items.map((s) => <li class="tag">{s}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+
+  .about { max-width: 68ch; font-size: 1.1rem; }
+  .about p:last-child { margin-bottom: 0; }
+
+  .skills {
+    display: grid;
+    gap: 1.5rem 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .skills__name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-faint);
+    text-transform: lowercase;
+    margin-bottom: 0.6rem;
+  }
+  .skills__name::before { content: '# '; color: var(--accent); }
+</style>

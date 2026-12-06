@@ -47,6 +47,10 @@ export const profile = {
   linkedin: { href: 'https://www.linkedin.com/in/supratik-mukherjee-7051a1287/' },
 } as const;
 
+/** Contact section intro. DRAFT — TODO(supratik): confirm wording (it's not from the resume). */
+export const contactBlurb =
+  'Open to backend engineering conversations — internships, full-time roles, or just talking systems. The fastest way to reach me is email or LinkedIn.';
+
 export const about: string[] = [
   'I’m a B.Tech Computer Science student at Jaypee Institute of Information Technology, Noida, focused on backend engineering.',
   'I’m currently a Backend Engineer intern at Procol. Before that, as a Software Engineering Intern at Google, I designed and built ProcureSenseAI — an AI-powered internal platform that replaced manual spreadsheet workflows across three regions.',
@@ -58,7 +62,7 @@ export const skills: { group: string; items: string[] }[] = [
   { group: 'Languages', items: ['C++', 'Python', 'Go', 'Java', 'JavaScript', 'SQL'] },
   { group: 'Backend', items: ['Node.js', 'gRPC', 'Socket.io'] },
   { group: 'Frontend', items: ['React', 'Angular', 'RxJS'] },
-  { group: 'AI / ML', items: ['LangChain', 'Hugging Face', 'Pinecone'] },
+  { group: 'AI / ML', items: ['LangChain', 'Hugging Face'] },
   { group: 'Databases', items: ['MySQL', 'Pinecone'] },
   // Resume has no DevOps/Cloud skills — TODO(supratik): add any you want listed here.
   { group: 'Tools & Infra', items: ['Git', 'Linux', 'Bazel (Blaze)', 'GoogleTest', 'VS Code'] },

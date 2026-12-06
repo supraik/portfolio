@@ -1,0 +1,116 @@
+---
+// Experience/Education + Achievements sections.
+import SectionHead from './SectionHead.astro';
+import Text from './Text.astro';
+import { experience, education, achievements } from '../content/site';
+---
+<section id="experience" class="section" aria-labelledby="experience-title">
+  <div class="container">
+    <SectionHead id="experience" index="04" title="Experience & Education" hint="git log --career" />
+    <ol class="timeline">
+      {experience.map((e) => (
+        <li class="timeline__item">
+          <div class="timeline__when mono">
+            <span>{e.start} — {e.end}</span>
+            {e.end === 'Present' && <span class="timeline__badge">current</span>}
+          </div>
+          <div class="timeline__body">
+            <h3 class="timeline__role">{e.role} <span class="timeline__org">@ {e.org}</span></h3>
+            <p class="timeline__where"><Text value={e.location} /></p>
+            <ul class="timeline__points">
+              {e.highlights.map((h) => <li><Text value={h} /></li>)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <h3 class="subhead mono">education</h3>
+    <ul class="edu">
+      {education.map((ed) => (
+        <li class="edu__item card">
+          <p class="edu__school">{ed.school}</p>
+          <p class="edu__degree">{ed.degree} · <span class="edu__detail">{ed.detail}</span></p>
+          <p class="edu__when mono">{ed.start} — {ed.end}{ed.location && ` · ${ed.location}`}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section id="achievements" class="section" aria-labelledby="achievements-title">
+  <div class="container">
+    <SectionHead id="achievements" index="05" title="Achievements" hint="tail -n 2 wins.log" />
+    <ul class="achievements">
+      {achievements.map((a) => <li><Text value={a} /></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline__item {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .timeline__item:first-child { padding-top: 0; }
+  @media (min-width: 48rem) {
+    .timeline__item { grid-template-columns: 12rem 1fr; }
+  }
+  .timeline__when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--text-faint);
+    font-size: 0.85rem;
+  }
+  .timeline__badge {
+    font-size: 0.72rem;
+    color: var(--accent);
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+  }
+  .timeline__role { font-size: 1.15rem; }
+  .timeline__org { color: var(--accent); font-weight: 600; }
+  .timeline__where { color: var(--text-muted); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
+  .timeline__points { padding-left: 1.1rem; color: var(--text-muted); }
+  .timeline__points li { margin-bottom: 0.4rem; }
+  .timeline__points li::marker { color: var(--accent); }
+
+  .subhead {
+    margin: 2.5rem 0 1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-faint);
+  }
+  .subhead::before { content: '# '; color: var(--accent); }
+  .edu {
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .edu__item { padding: 1.1rem 1.25rem; }
+  .edu__item p { margin: 0; }
+  .edu__school { font-weight: 600; }
+  .edu__degree { color: var(--text-muted); }
+  .edu__detail { color: var(--text); }
+  .edu__when { margin-top: 0.4rem !important; font-size: 0.8rem; color: var(--text-faint); }
+
+  .achievements { list-style: none; display: grid; gap: 0.75rem; max-width: 72ch; }
+  .achievements li {
+    position: relative;
+    padding-left: 1.5rem;
+    color: var(--text-muted);
+  }
+  .achievements li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+</style>

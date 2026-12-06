@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../content/site';
+---
+<Base title={`Privacy — ${profile.name}`} description="What this portfolio collects about visits, and what it doesn't.">
+  <article class="container prose">
+    <p class="mono eyebrow">$ cat privacy.md</p>
+    <h1>Privacy</h1>
+    <p>This is a personal portfolio. I run a small, first-party analytics script so I can see roughly how many people visit and what they look at. Here is exactly what that means.</p>
+
+    <h2>What is collected</h2>
+    <ul>
+      <li>Pages viewed, time spent on a page and how far you scrolled.</li>
+      <li>The referring site (for example LinkedIn or Google), if your browser sends one.</li>
+      <li>Approximate location (country and city) as provided by the hosting network (Cloudflare) — not GPS, not your address.</li>
+      <li>Device type, browser and operating system, derived from the user-agent string.</li>
+      <li>Clicks on the resume download, GitHub, LinkedIn, email and project links.</li>
+      <li>A random visitor ID stored in your browser's local storage, used only to tell new visits from returning ones. You can clear it at any time by clearing site data.</li>
+      <li>Messages you choose to send through the contact form.</li>
+    </ul>
+
+    <h2>What is not collected</h2>
+    <ul>
+      <li>Raw IP addresses are never stored. A one-way hash of the IP, salted with a value that changes every day, is used only for rate limiting and spam protection.</li>
+      <li>No browser fingerprinting, no cross-site tracking, no advertising or third-party analytics.</li>
+      <li>Data is never sold or shared.</li>
+    </ul>
+
+    <h2>Your choices</h2>
+    <p>If your browser sends <strong>Do Not Track</strong> or <strong>Global Privacy Control</strong>, the analytics script does not send anything at all.</p>
+
+    <h2>Retention</h2>
+    <p>Detailed visit records are automatically deleted after 90 days.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or deletion requests: <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
+  </article>
+</Base>
+
+<style>
+  .prose { max-width: 46rem; padding-block: 3.5rem 0; }
+  .prose h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin-bottom: 1.25rem; }
+  .prose h2 { font-size: 1.2rem; margin: 2rem 0 0.75rem; }
+  .prose ul { padding-left: 1.2rem; color: var(--text-muted); }
+  .prose li { margin-bottom: 0.4rem; }
+  .eyebrow { color: var(--accent); font-size: 0.9rem; margin-bottom: 0.5rem; }
+</style>

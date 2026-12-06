@@ -24,3 +24,5 @@ lighthouse-report*
 
 # original resume (served copy lives in public/)
 /supratik_backend.pdf
+test-results/
+playwright-report/
