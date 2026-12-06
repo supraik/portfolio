@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "supratik-portfolio",
+  // Custom entry: Astro's fetch handler + our scheduled (cron) handler.
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portfolio-analytics",
+      // Replace with the id printed by `npx wrangler d1 create portfolio-analytics`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    // UTC times. 03:30 UTC = 09:00 IST digest; 21:00 UTC = 02:30 IST retention cleanup.
+    "crons": ["30 3 * * *", "0 21 * * *"]
+  },
+  "vars": {
+    "ALERT_MODE": "realtime",
+    "ALERT_MAX_PER_HOUR": "15",
+    "ALERT_MAX_PER_DAY": "60",
+    "INGEST_MAX_EVENTS_PER_DAY": "12000",
+    "RETENTION_DAYS": "90",
+    "HIGH_INTENT_MIN_SECONDS": "90"
+  }
+}

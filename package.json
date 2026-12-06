@@ -1,0 +1,35 @@
+{
+  "name": "portfolio-sm",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "wrangler types && astro dev",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "types": "wrangler types",
+    "db:migrate:local": "wrangler d1 migrations apply portfolio-analytics --local",
+    "db:migrate:remote": "wrangler d1 migrations apply portfolio-analytics --remote",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "isbot": "^5.2.5",
+    "ua-parser-js": "^2.0.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

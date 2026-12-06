@@ -1,0 +1,26 @@
+# deps / build
+node_modules/
+dist/
+.astro/
+.wrangler/
+worker-configuration.d.ts
+
+# env & secrets (only .env.example is committed)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# local notes
+prompt
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+lighthouse-report*
+
+# original resume (served copy lives in public/)
+/supratik_backend.pdf

@@ -1,0 +1,26 @@
+---
+// Phase 1 placeholder: renders raw content to prove the data file wires up.
+// Replaced by the designed sections in Phase 2.
+import Base from '../layouts/Base.astro';
+import { profile, about, skills, experience, education, featuredProjects, achievements } from '../content/site';
+---
+<Base>
+  <main>
+    <h1>{profile.name}</h1>
+    <p>{profile.role}</p>
+    <p>{profile.pitch}</p>
+    <h2>About</h2>
+    {about.map((p) => <p>{p}</p>)}
+    <h2>Skills</h2>
+    <ul>{skills.map((s) => <li><strong>{s.group}:</strong> {s.items.join(', ')}</li>)}</ul>
+    <h2>Experience</h2>
+    {experience.map((e) => <section><h3>{e.role} — {e.org}</h3><p>{e.start} – {e.end} · {e.location}</p><ul>{e.highlights.map((h) => <li>{h}</li>)}</ul></section>)}
+    <h2>Education</h2>
+    {education.map((e) => <p>{e.school} — {e.degree} ({e.detail}), {e.start} – {e.end}</p>)}
+    <h2>Projects</h2>
+    {featuredProjects.map((p) => <section><h3>{p.name}</h3><p>{p.summary}</p></section>)}
+    <h2>Achievements</h2>
+    <ul>{achievements.map((a) => <li>{a}</li>)}</ul>
+    <p><a href={profile.resume.href} download={profile.resume.filename}>Download resume</a></p>
+  </main>
+</Base>
