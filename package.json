@@ -13,7 +13,7 @@
     "types": "wrangler types",
     "db:migrate:local": "wrangler d1 migrations apply portfolio-analytics --local",
     "db:migrate:remote": "wrangler d1 migrations apply portfolio-analytics --remote",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "npm run build && wrangler d1 migrations apply portfolio-analytics --remote && wrangler deploy",
     "test:e2e": "playwright test",
     "test:all": "vitest run && npm run build && playwright test",
     "fetch:github": "node scripts/fetch-github.mjs",

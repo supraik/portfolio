@@ -28,7 +28,7 @@ and a password-protected dashboard. **Everything must stay on free tiers.**
 | `npm run db:migrate:local` / `:remote` | apply D1 migrations |
 | `npm run types` | regenerate `worker-configuration.d.ts` after editing `wrangler.jsonc` |
 | `npm run images` | regenerate `public/og.png`, `apple-touch-icon.png`, `favicon.ico` from `site.ts` (name/role) |
-| `npm run deploy` | build + `wrangler deploy` |
+| `npm run deploy` | build + remote D1 migrations + `wrangler deploy` (needs `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY` in env) |
 
 ## Directory map
 - `src/content/site.ts` — **all personal content**. Components must read from here only.
@@ -88,7 +88,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 6. ✅ Dashboard (login, tiles, charts, live visits, health + test alert)
 7. ✅ Contact form (`/api/contact`: honeypot + fill-time trap, Turnstile, per-IP + daily caps, reply-to alert, dashboard Messages)
 8. ✅ SEO / performance / accessibility (canonical, OG/Twitter, Person JSON-LD, robots.txt, icons, `_headers`; Lighthouse mobile 100/100/100/100 on / and /privacy/)
-9. Deployment config + README + COSTS
+9. ✅ Deployment (GitHub Actions: test → migrate → deploy on main/master + daily 08:00 IST rebuild), README, COSTS
 
 ## Open TODOs / questions for Supratik
 - Procol internship: location and 1–3 shareable bullets.

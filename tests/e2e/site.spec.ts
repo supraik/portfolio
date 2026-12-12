@@ -70,6 +70,8 @@ test.describe('home page', () => {
 
   test('every interactive element is keyboard reachable with visible focus', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard test runs on desktop');
+    // The Turnstile widget is a third-party iframe with its own focus styling; keep it (and the network) out of this test.
+    await page.route('https://challenges.cloudflare.com/**', (r) => r.abort());
     await page.goto('/');
     const total = await page.locator('a[href], button').count();
     const seen = new Set<string>();
@@ -77,7 +79,7 @@ test.describe('home page', () => {
       await page.keyboard.press('Tab');
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;
-        if (!el || el === document.body) return null;
+        if (!el || el === document.body || el.closest('#cf-turnstile')) return null;
         const s = getComputedStyle(el);
         return { key: el.outerHTML.slice(0, 120), outlined: s.outlineStyle !== 'none' && s.outlineWidth !== '0px' };
       });
