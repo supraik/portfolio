@@ -34,6 +34,22 @@ test.describe('visitor tracking (real worker + local D1)', () => {
     expect(s2).toEqual({ resume_download: 1, project_views: 1 });
   });
 
+  test('an engaged visit produces exactly one visit alert (TEST_MODE: logged, not emailed)', async ({ page }) => {
+    await asRealVisitor(page);
+    await page.goto('/');
+    const v = await visitorId(page);
+    const [{ id }] = await waitForRows<{ id: string }>(`SELECT id FROM sessions WHERE visitor_id = '${v}'`);
+    // Not yet: the page has not been visible for 3 s.
+    expect(query(`SELECT 1 FROM alerts_log WHERE session_id = '${id}'`)).toEqual([]);
+    await page.waitForTimeout(3600);
+    await page.goto('/privacy'); // more activity in the same session must not re-alert
+    await page.waitForTimeout(3600);
+    const alerts = await waitForRows<{ kind: string; channel: string; ok: number }>(`SELECT kind, channel, ok FROM alerts_log WHERE session_id = '${id}'`);
+    await page.waitForTimeout(1000);
+    expect(query(`SELECT kind, channel, ok FROM alerts_log WHERE session_id = '${id}'`)).toEqual([{ kind: 'visit', channel: 'test', ok: 1 }]);
+    expect(alerts.length).toBe(1);
+  });
+
   test('visible time and scroll depth are flushed when the tab is hidden', async ({ page }) => {
     await asRealVisitor(page);
     await page.goto('/');
