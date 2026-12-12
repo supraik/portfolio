@@ -1,0 +1,88 @@
+---
+/**
+ * Visitors per day — single-series bar chart (inline SVG, no JS).
+ * One hue (--chart), 2px gaps, 4px rounded data-ends on a baseline,
+ * recessive grid, hover/focus tooltip per bar, and a table view for a11y.
+ */
+interface Props { data: { day: string; visitors: number }[]; title: string }
+const { data, title } = Astro.props;
+
+const W = 720, H = 220, PAD_L = 32, PAD_R = 8, PAD_T = 12, PAD_B = 26;
+const innerW = W - PAD_L - PAD_R, innerH = H - PAD_T - PAD_B;
+const rawMax = Math.max(1, ...data.map((d) => d.visitors));
+const step = rawMax <= 4 ? 1 : rawMax <= 10 ? 2 : rawMax <= 25 ? 5 : rawMax <= 50 ? 10 : Math.ceil(rawMax / 50) * 10;
+const max = Math.ceil(rawMax / step) * step;
+const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
+const slot = innerW / data.length;
+const gap = 2;
+const bw = Math.max(1, slot - gap);
+const r = Math.min(4, bw / 2);
+const y = (v: number) => PAD_T + innerH - (v / max) * innerH;
+const label = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const every = Math.ceil(data.length / 8);
+// Rounded top corners only; anchored flat on the baseline.
+const barPath = (x: number, top: number, w: number, base: number) => {
+  const h = base - top;
+  if (h <= 0) return '';
+  const rr = Math.min(r, h);
+  return `M${x},${base}V${top + rr}Q${x},${top} ${x + rr},${top}H${x + w - rr}Q${x + w},${top} ${x + w},${top + rr}V${base}Z`;
+};
+const total = data.reduce((n, d) => n + d.visitors, 0);
+const peak = data.reduce((a, b) => (b.visitors > a.visitors ? b : a), data[0]);
+---
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${title}: ${total} visitors over ${data.length} days; busiest day ${label(peak.day)} with ${peak.visitors}.`} preserveAspectRatio="none">
+    <g class="chart__grid" aria-hidden="true">
+      {ticks.map((t) => (
+        <g>
+          <line x1={PAD_L} x2={W - PAD_R} y1={y(t)} y2={y(t)} />
+          <text x={PAD_L - 6} y={y(t) + 4} text-anchor="end">{t}</text>
+        </g>
+      ))}
+    </g>
+    <g>
+      {data.map((d, i) => {
+        const x = PAD_L + i * slot + gap / 2;
+        const tipX = Math.min(Math.max(x + bw / 2, PAD_L + 60), W - PAD_R - 60);
+        return (
+          <g class="chart__bar" tabindex="0" role="img" aria-label={`${label(d.day)}: ${d.visitors} visitor${d.visitors === 1 ? '' : 's'}`}>
+            <rect class="chart__hit" aria-hidden="true" x={PAD_L + i * slot} y={PAD_T} width={slot} height={innerH} />
+            {d.visitors > 0 && <path aria-hidden="true" class="chart__mark" d={barPath(x, y(d.visitors), bw, PAD_T + innerH)} />}
+            {i % every === 0 && <text aria-hidden="true" class="chart__x" x={x + bw / 2} y={H - 8} text-anchor="middle">{label(d.day)}</text>}
+            <g class="chart__tip" aria-hidden="true">
+              <rect x={tipX - 58} y={PAD_T} width="116" height="24" rx="4" />
+              <text x={tipX} y={PAD_T + 16} text-anchor="middle">{label(d.day)}: {d.visitors} visitor{d.visitors === 1 ? '' : 's'}</text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  </svg>
+  <details class="chart__table">
+    <summary>Show as table</summary>
+    <table>
+      <thead><tr><th scope="col">Day</th><th scope="col">Visitors</th></tr></thead>
+      <tbody>{data.map((d) => <tr><td>{label(d.day)}</td><td class="num">{d.visitors}</td></tr>)}</tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .chart { margin: 0; }
+  .chart svg { width: 100%; height: 220px; display: block; overflow: visible; }
+  .chart__grid line { stroke: var(--border); stroke-width: 1; }
+  .chart__grid text, .chart__x { fill: var(--text-faint); font: 11px var(--font-mono); }
+  .chart__mark { fill: var(--chart); }
+  .chart__hit { fill: transparent; }
+  .chart__bar:hover .chart__mark, .chart__bar:focus .chart__mark { fill: var(--chart-strong); }
+  .chart__bar:focus { outline: none; }
+  .chart__bar:focus-visible .chart__hit { stroke: var(--focus); stroke-width: 2; }
+  .chart__tip { visibility: hidden; pointer-events: none; }
+  .chart__tip rect { fill: var(--bg-raised); stroke: var(--border-strong); }
+  .chart__tip text { fill: var(--text); font: 12px var(--font-sans); }
+  .chart__bar:hover .chart__tip, .chart__bar:focus .chart__tip { visibility: visible; }
+  .chart__table { margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted); }
+  .chart__table summary { cursor: pointer; min-height: 24px; }
+  .chart__table table { margin-top: 0.5rem; border-collapse: collapse; }
+  .chart__table td, .chart__table th { padding: 0.2rem 1rem 0.2rem 0; text-align: left; }
+</style>

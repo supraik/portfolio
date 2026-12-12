@@ -1,0 +1,228 @@
+---
+/**
+ * Private dashboard. Server-rendered on every request; unauthenticated
+ * visitors only ever see the login form. No data or secrets are embedded
+ * in client code — the only script refreshes the "recent visits" rows from
+ * an authenticated endpoint.
+ */
+import { env } from 'cloudflare:workers';
+import Base from '../../layouts/Base.astro';
+import DailyBars from '../../components/dash/DailyBars.astro';
+import RankList from '../../components/dash/RankList.astro';
+import { isAuthed } from '../../lib/guard';
+import { dashboardData, parseRange, recentRowsHtml, duration, RANGES, flag } from '../../lib/stats';
+import { readConfig, opt } from '../../lib/config';
+import { istTime, place } from '../../lib/format';
+
+export const prerender = false;
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+Astro.response.headers.set('referrer-policy', 'same-origin'); // keeps Origin on our own form posts, hides the URL from other sites
+
+const authed = await isAuthed(Astro.cookies, env);
+const error = Astro.url.searchParams.get('error');
+const testResult = Astro.url.searchParams.get('test');
+const range = parseRange(Astro.url.searchParams.get('range'));
+const e = env as unknown as Record<string, unknown>;
+const cfg = readConfig(e);
+const data = authed ? await dashboardData(env.DB, range) : null;
+const emailOn = !!opt(e, 'RESEND_API_KEY') && !!opt(e, 'ALERT_EMAIL_TO');
+const telegramOn = !!opt(e, 'TELEGRAM_BOT_TOKEN') && !!opt(e, 'TELEGRAM_CHAT_ID');
+const testMode = opt(e, 'TEST_MODE') === '1';
+const loginErrors: Record<string, string> = {
+  '1': 'Wrong password.',
+  locked: 'Too many attempts. Try again later.',
+  origin: 'Request blocked (cross-site).',
+  config: 'Dashboard is not configured: set SESSION_SIGNING_SECRET.',
+};
+const countryLabel = (c: string) => `${flag(c)} ${c}`.trim();
+---
+<Base title="Dashboard" noindex track={false}>
+  {!authed || !data ? (
+    <section class="container login">
+      <p class="mono eyebrow">$ sudo dashboard</p>
+      <h1>Dashboard</h1>
+      <form method="post" action="/api/auth/login" class="login__form card">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200" />
+        {error && loginErrors[error] && <p class="login__error" role="alert">{loginErrors[error]}</p>}
+        <button class="btn btn--primary" type="submit">Sign in</button>
+      </form>
+    </section>
+  ) : (
+    <div class="container dash">
+      <header class="dash__head">
+        <div>
+          <p class="mono eyebrow">$ tail -f visits.log</p>
+          <h1>Visitors</h1>
+        </div>
+        <nav class="dash__range" aria-label="Time range">
+          {RANGES.map((r) => (
+            <a class="mono" href={`/dashboard?range=${r}`} aria-current={r === range ? 'page' : undefined}>{r}d</a>
+          ))}
+        </nav>
+        <form method="post" action="/api/auth/logout"><button class="btn" type="submit">Sign out</button></form>
+      </header>
+
+      {testMode && <p class="notice notice--warn" role="status">TEST_MODE is on — alerts are logged, not sent.</p>}
+
+      <section class="tiles" aria-label="Totals">
+        <div class="tile card"><p class="tile__label">Visitors</p><p class="tile__value num">{data.totals.visitors}</p><p class="tile__sub">{data.totals.newVisitors} new sessions</p></div>
+        <div class="tile card"><p class="tile__label">Sessions</p><p class="tile__value num">{data.totals.sessions}</p><p class="tile__sub">{data.totals.pageviews} page views</p></div>
+        <div class="tile card"><p class="tile__label">High intent</p><p class="tile__value num">{data.totals.highIntent}</p><p class="tile__sub">resume, LinkedIn, projects…</p></div>
+        <div class="tile card"><p class="tile__label">Avg. time on site</p><p class="tile__value num">{duration(data.totals.avgVisibleSec * 1000)}</p><p class="tile__sub">visible time per session</p></div>
+      </section>
+
+      <section class="panel card" aria-labelledby="daily-title">
+        <h2 class="panel__title" id="daily-title">Visitors per day <span class="muted">· last {range} days (IST)</span></h2>
+        <DailyBars data={data.daily} title="Visitors per day" />
+      </section>
+
+      <section class="panel card" aria-labelledby="recent-title" id="recent">
+        <h2 class="panel__title" id="recent-title">Recent visits <span class="muted mono" id="recent-updated" aria-live="polite"></span></h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="recent-title">
+          <table class="visits">
+            <thead><tr><th scope="col">Last seen (IST)</th><th scope="col">Where</th><th scope="col">Landing</th><th scope="col">From</th><th scope="col">Device</th><th scope="col">Activity</th><th scope="col">Signals</th></tr></thead>
+            <tbody id="recent-rows" set:html={recentRowsHtml(data.recent)} />
+          </table>
+        </div>
+      </section>
+
+      <section class="panel card" aria-labelledby="hi-title">
+        <h2 class="panel__title" id="hi-title">🔥 High-intent visits <span class="muted">· last {range} days</span></h2>
+        {data.highIntent.length === 0 ? <p class="panel__empty">None yet.</p> : (
+          <ul class="hi">
+            {data.highIntent.map((s) => (
+              <li>
+                <span class="mono nowrap">{istTime(s.started_at)}</span>
+                <span>{place(s)}</span>
+                <span>from {s.referrer_source ?? 'direct'}</span>
+                <span class="hi__why">{s.reasons.join(' · ')}</span>
+                <span class="muted">{s.pageviews} pg · {duration(s.visible_ms)} · score {s.intent_score}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div class="grid">
+        <div class="card"><RankList title="Top pages" rows={data.topPages} /></div>
+        <div class="card"><RankList title="Referrers" rows={data.referrers} /></div>
+        <div class="card"><RankList title="Countries" rows={data.countries} format={countryLabel} /></div>
+        <div class="card"><RankList title="Clicks (resume, links, projects)" rows={data.ctas} /></div>
+        <div class="card"><RankList title="Devices" rows={data.devices} /></div>
+        <div class="card"><RankList title="Browsers" rows={data.browsers} /></div>
+      </div>
+
+      <section class="panel card" aria-labelledby="health-title" id="health">
+        <h2 class="panel__title" id="health-title">Health</h2>
+        {testResult === 'ok' && <p class="notice notice--ok" role="status">✅ Test alert sent{testMode ? ' (logged only — TEST_MODE)' : ' — check your inbox (and Spam the first time)'}.</p>}
+        {testResult === 'fail' && <p class="notice notice--bad" role="alert">❌ Test alert failed — see errors below.</p>}
+        <dl class="health">
+          <div><dt>Email alerts</dt><dd>{emailOn ? '✅ configured' : '❌ not configured (RESEND_API_KEY / ALERT_EMAIL_TO)'}</dd></div>
+          <div><dt>Telegram</dt><dd>{telegramOn ? '✅ configured' : '— off (optional)'}</dd></div>
+          <div><dt>Mode</dt><dd class="mono">{cfg.alertMode}</dd></div>
+          <div><dt>Alerts today</dt><dd class="num">{data.health.alertsToday} / {cfg.alertMaxPerDay} (max {cfg.alertMaxPerHour}/hour)</dd></div>
+          <div><dt>Events today</dt><dd class="num">{data.health.ingestToday} / {cfg.ingestMaxPerDay} cap</dd></div>
+          <div><dt>Failed alerts (7d)</dt><dd class="num">{data.health.failedAlerts7d === 0 ? '✅ 0' : `⚠️ ${data.health.failedAlerts7d}`}</dd></div>
+          <div><dt>Last alert</dt><dd>{data.health.lastAlert ? `${istTime(data.health.lastAlert.ts)} · ${data.health.lastAlert.kind} via ${data.health.lastAlert.channel} · ${data.health.lastAlert.ok ? 'ok' : 'FAILED'}` : '—'}</dd></div>
+          <div><dt>Last digest</dt><dd>{data.health.lastDigest ? `${istTime(data.health.lastDigest.ts)} · ${data.health.lastDigest.ok ? 'ok' : 'FAILED'}` : '— (sent daily at 09:00 IST)'}</dd></div>
+          <div><dt>Retention</dt><dd>{cfg.retentionDays} days</dd></div>
+        </dl>
+        <form method="post" action="/api/health"><button class="btn" type="submit">Send a test alert</button></form>
+        <h3 class="panel__sub">Recent errors</h3>
+        {data.health.errors.length === 0 ? <p class="panel__empty">✅ No errors.</p> : (
+          <ul class="errors">
+            {data.health.errors.map((er) => <li><span class="mono nowrap">{istTime(er.ts)}</span> <span class="mono">{er.source}</span> — {er.message}</li>)}
+          </ul>
+        )}
+      </section>
+    </div>
+  )}
+</Base>
+
+{authed && (
+  <script is:inline>
+    (function () {
+      var body = document.getElementById('recent-rows');
+      var stamp = document.getElementById('recent-updated');
+      if (!body) return;
+      function refresh() {
+        if (document.visibilityState !== 'visible') return;
+        fetch('/api/stats/recent', { credentials: 'same-origin', cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+          .then(function (html) {
+            body.innerHTML = html; // server-rendered, already escaped
+            stamp.textContent = '· live, updated ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
+          })
+          .catch(function () { stamp.textContent = '· live refresh paused'; });
+      }
+      setInterval(refresh, 30000);
+      document.addEventListener('visibilitychange', refresh);
+    })();
+  </script>
+)}
+
+<style>
+  .eyebrow { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.25rem; }
+  .muted { color: var(--text-faint); font-weight: 400; font-size: 0.85em; }
+  .login { padding-block: 5rem 2rem; max-width: 26rem; }
+  .login h1 { margin-bottom: 1.5rem; }
+  .login__form { padding: 1.5rem; display: grid; gap: 0.75rem; }
+  .login__form label { font-weight: 600; }
+  .login__form input {
+    min-height: 44px; padding: 0.5rem 0.75rem; font: inherit; color: var(--text);
+    background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  }
+  .login__error { margin: 0; color: var(--warn); }
+
+  .dash { padding-block: 2.5rem 0; display: grid; gap: 1.25rem; }
+  .dash > *, .grid > * { min-width: 0; } /* let wide tables scroll inside their wrapper instead of stretching the grid */
+  .dash__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+  .dash__head h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+  .dash__range { margin-left: auto; display: flex; gap: 0.25rem; }
+  .dash__range a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;
+    border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-muted); text-decoration: none;
+  }
+  .dash__range a[aria-current='page'] { border-color: var(--accent); color: var(--accent); }
+
+  .notice { margin: 0; padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 1px solid; }
+  .notice--warn { color: var(--warn); }
+  .notice--ok { color: var(--accent); }
+  .notice--bad { color: var(--warn); }
+
+  .tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .tile { padding: 1rem 1.25rem; }
+  .tile p { margin: 0; }
+  .tile__label { color: var(--text-muted); font-size: 0.85rem; }
+  .tile__value { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .tile__sub { color: var(--text-faint); font-size: 0.8rem; }
+
+  .panel, .grid > .card { padding: 1.1rem 1.25rem; }
+  .panel__title, :global(.panel__title) { font-size: 1rem; margin-bottom: 0.75rem; }
+  .panel__sub { font-size: 0.9rem; margin: 1.25rem 0 0.5rem; }
+  .panel__empty, :global(.panel__empty) { color: var(--text-faint); margin: 0; font-size: 0.9rem; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+
+  .table-wrap { overflow-x: auto; }
+  .visits { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .visits th { text-align: left; color: var(--text-faint); font-weight: 500; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .visits :global(td) { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .visits :global(.empty) { color: var(--text-faint); }
+  .visits :global(.badge) { display: inline-block; font-size: 0.72rem; padding: 0.05rem 0.45rem; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-muted); white-space: nowrap; }
+  .visits :global(.badge--new) { color: var(--accent); border-color: var(--accent); }
+  .visits :global(.badge--hot) { color: var(--warn); border-color: var(--warn); }
+  .visits :global(.badge--muted) { color: var(--text-faint); }
+
+  .hi { list-style: none; display: grid; gap: 0.5rem; font-size: 0.9rem; }
+  .hi li { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+  .hi__why { color: var(--warn); }
+
+  .health { display: grid; gap: 0.4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin: 0 0 1rem; font-size: 0.9rem; }
+  .health div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.75rem; }
+  .health dt { color: var(--text-faint); }
+  .health dd { margin: 0; }
+  .errors { list-style: none; font-size: 0.85rem; display: grid; gap: 0.35rem; color: var(--text-muted); }
+</style>

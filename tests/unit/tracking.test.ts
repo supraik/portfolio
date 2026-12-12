@@ -114,6 +114,14 @@ describe('RateLimiter', () => {
     expect(rl.allow('b', 3)).toBe(true);
     expect(rl.allow('a', 1500)).toBe(true);
   });
+  it('isLimited/record count only what is recorded (e.g. failed logins)', () => {
+    const rl = new RateLimiter(2, 1000);
+    expect(rl.isLimited('ip', 0)).toBe(false);
+    rl.record('ip', 1);
+    rl.record('ip', 2);
+    expect(rl.isLimited('ip', 3)).toBe(true);
+    expect(rl.isLimited('ip', 1500)).toBe(false);
+  });
   it('bounds memory', () => {
     const rl = new RateLimiter(1, 1000, 10);
     for (let i = 0; i < 100; i++) rl.allow(`k${i}`, i);

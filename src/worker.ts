@@ -8,7 +8,8 @@ import { runScheduled } from './lib/cron';
 
 export default {
   fetch: handle,
-  async scheduled(controller, env, ctx) {
-    ctx.waitUntil(runScheduled(controller.cron, env));
+  // Awaited (not waitUntil) so the invocation ends only after the job has finished.
+  async scheduled(controller, env) {
+    await runScheduled(controller.cron, env);
   },
 } satisfies ExportedHandler<Env>;

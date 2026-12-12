@@ -1,0 +1,44 @@
+---
+/**
+ * Ranked counts as a real table with an inline magnitude bar (single hue).
+ * The number is always printed, so the bar is never the only encoding.
+ */
+interface Props { title: string; rows: { label: string; n: number }[]; format?: (label: string) => string; empty?: string }
+const { title, rows, format = (l: string) => l, empty = 'No data yet.' } = Astro.props;
+const max = Math.max(1, ...rows.map((r) => r.n));
+const id = `rl-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<section class="panel" aria-labelledby={id}>
+  <h3 class="panel__title" id={id}>{title}</h3>
+  {rows.length === 0 ? (
+    <p class="panel__empty">{empty}</p>
+  ) : (
+    <table class="rank">
+      <thead class="visually-hidden"><tr><th scope="col">{title}</th><th scope="col">Count</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <td class="rank__label">
+              <span class="rank__bar" style={`width:${Math.max(2, (r.n / max) * 100)}%`} aria-hidden="true"></span>
+              <span class="rank__text">{format(r.label)}</span>
+            </td>
+            <td class="rank__n num">{r.n}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</section>
+
+<style>
+  .rank { width: 100%; border-collapse: separate; border-spacing: 0 2px; font-size: 0.875rem; }
+  .rank__label { position: relative; padding: 0.35rem 0.5rem; overflow-wrap: anywhere; }
+  .rank__bar {
+    position: absolute; inset: 2px auto 2px 0;
+    background: color-mix(in srgb, var(--chart) 22%, transparent);
+    border-left: 3px solid var(--chart);
+    border-radius: 0 4px 4px 0;
+  }
+  .rank__text { position: relative; }
+  .rank__n { width: 3.5rem; text-align: right; padding-left: 0.75rem; color: var(--text); font-family: var(--font-mono); }
+</style>

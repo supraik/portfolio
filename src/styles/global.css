@@ -32,6 +32,8 @@
   --todo-bg: #3a2a07;
   --todo-text: #ffd27a;
   --focus: #8be6c0;
+  --chart: #2fb383;        /* validated: dataviz checks vs #11161e */
+  --chart-strong: #5fd4a4;
   --shadow: 0 1px 0 rgb(255 255 255 / 0.02), 0 8px 24px rgb(0 0 0 / 0.35);
 }
 
@@ -52,6 +54,8 @@
   --todo-bg: #fff1c9;
   --todo-text: #6b4500;
   --focus: #0b6e4f;
+  --chart: #0f8a5f;        /* validated: dataviz checks vs #ffffff */
+  --chart-strong: #08573e;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
 }
 
@@ -110,6 +114,8 @@ a:hover { color: var(--accent-strong); }
 }
 
 .mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
 
 .visually-hidden {
   position: absolute !important;

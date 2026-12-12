@@ -51,7 +51,8 @@ Routing: `wrangler.jsonc` `assets.run_worker_first` sends only `/api/*`, `/optou
 to the Worker; everything else (incl. unknown URLs → static 404) is served by the free asset layer.
 **Add new dynamic routes to that list** or browsers will get the static 404.
 
-Local cron trigger (wrangler dev): `POST /cdn-cgi/local/explorer/api/local/scheduled?worker=supratik-portfolio` with `{"cron":"30 3 * * *"}`.
+Local cron trigger (wrangler dev): `GET /cdn-cgi/local/scheduled?cron=30+3+*+*+*` (the explorer API
+alternative returns 502 "owner unavailable" for a while after boot — avoid it).
 Kill stray `workerd.exe` processes if e2e fails with EPERM on `.wrangler/e2e-state`.
 
 Gotchas: `returning` is a reserved word in SQLite (column is `repeat_visitor`). Playwright's headless
@@ -79,7 +80,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 3. ✅ GitHub integration (daily refresh = scheduled GitHub Actions deploy, added in phase 9)
 4. ✅ Tracking endpoint + storage
 5. ✅ Notifications (email via Resend, optional Telegram, caps, digest, TEST_MODE)
-6. Dashboard
+6. ✅ Dashboard (login, tiles, charts, live visits, health + test alert)
 7. Contact form
 8. SEO / performance / accessibility pass
 9. Deployment config + README + COSTS
