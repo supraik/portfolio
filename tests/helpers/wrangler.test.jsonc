@@ -1,0 +1,6 @@
+// Minimal config for integration tests: only the D1 binding (local, in-memory per run).
+{
+  "name": "portfolio-tests",
+  "compatibility_date": "2026-12-05",
+  "d1_databases": [{ "binding": "DB", "database_name": "portfolio-test", "database_id": "00000000-0000-0000-0000-000000000001" }]
+}

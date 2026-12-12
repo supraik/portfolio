@@ -4,8 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../content/site';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
-const { title = site.title, description = site.description, noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; track?: boolean }
+const { title = site.title, description = site.description, noindex = false, track = true } = Astro.props;
 ---
 <!doctype html>
 <html lang={site.lang} data-theme="dark">
@@ -29,6 +29,7 @@ const { title = site.title, description = site.description, noindex = false } = 
         } catch (e) {}
       })();
     </script>
+    {track && <script is:inline src="/t.js" defer></script>}
     <slot name="head" />
   </head>
   <body>

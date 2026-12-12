@@ -1,0 +1,51 @@
+---
+/**
+ * Owner opt-out: visiting /optout/<OWNER_OPTOUT_TOKEN> marks this browser as
+ * "don't track me" (localStorage + cookie). The tracker sends nothing and the
+ * server drops anything carrying the cookie. Wrong token → 404.
+ */
+import { env } from 'cloudflare:workers';
+import Base from '../../layouts/Base.astro';
+import { safeEqual } from '../../lib/hash';
+
+export const prerender = false;
+
+const expected = (env as unknown as Record<string, string | undefined>).OWNER_OPTOUT_TOKEN ?? '';
+const token = Astro.params.token ?? '';
+if (expected.length < 16 || !safeEqual(token, expected)) {
+  // Serve the prerendered 404 page from static assets (indistinguishable from any unknown URL).
+  const page = await env.ASSETS.fetch(new URL('/404.html', Astro.url));
+  return new Response(page.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+Astro.cookies.set('nt', '1', { path: '/', maxAge: 60 * 60 * 24 * 365 * 5, sameSite: 'lax', secure: Astro.url.protocol === 'https:' });
+---
+<Base title="Tracking preference" noindex track={false}>
+  <section class="container optout">
+    <p class="mono eyebrow">$ optout</p>
+    <h1>This browser is excluded from analytics.</h1>
+    <p id="optout-status">Your visits from this browser will not be counted or alerted.</p>
+    <button class="btn" type="button" id="optout-undo">Re-enable tracking in this browser</button>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    try { localStorage.setItem('nt', '1'); } catch (e) {}
+    var btn = document.getElementById('optout-undo');
+    btn && btn.addEventListener('click', function () {
+      try { localStorage.removeItem('nt'); } catch (e) {}
+      document.cookie = 'nt=; Max-Age=0; Path=/; SameSite=Lax';
+      document.getElementById('optout-status').textContent = 'Tracking re-enabled for this browser.';
+      btn.remove();
+    });
+  })();
+</script>
+
+<style>
+  .optout { padding-block: 5rem 2rem; }
+  .optout h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 1rem; }
+  .optout p { color: var(--text-muted); margin-bottom: 1.5rem; }
+  .eyebrow { color: var(--accent); }
+</style>

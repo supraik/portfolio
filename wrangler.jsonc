@@ -8,7 +8,10 @@
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Only dynamic routes invoke the Worker; everything else (including junk
+    // URLs from bots) is answered by the free static-asset layer.
+    "run_worker_first": ["/api/*", "/optout/*", "/dashboard", "/dashboard/*"]
   },
   "observability": { "enabled": true },
   "d1_databases": [

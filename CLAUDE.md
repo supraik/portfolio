@@ -23,7 +23,7 @@ and a password-protected dashboard. **Everything must stay on free tiers.**
 | `npm run preview` | build + `wrangler dev` (closest to production) |
 | `npm run check` | `astro check` (types) |
 | `npm test` | Vitest unit/integration tests |
-| `npm run test:e2e` | Playwright + axe browser tests (needs `npm run build` first; uses installed Chrome) |
+| `npm run test:e2e` | Playwright + axe tests against the real Worker (`wrangler dev`, isolated D1 in `.wrangler/e2e-state`, env from `tests/e2e/e2e.env`). Needs `npm run build` first; uses installed Chrome |
 | `npm run test:all` | unit tests → build → e2e |
 | `npm run db:migrate:local` / `:remote` | apply D1 migrations |
 | `npm run types` | regenerate `worker-configuration.d.ts` after editing `wrangler.jsonc` |
@@ -47,6 +47,13 @@ client `public/t.js` (sendBeacon, DNT/GPC + owner opt-out respected)
   overflow goes to the digest
 → crons: daily digest (09:00 IST) and retention cleanup (`RETENTION_DAYS`, default 90).
 
+Routing: `wrangler.jsonc` `assets.run_worker_first` sends only `/api/*`, `/optout/*`, `/dashboard*`
+to the Worker; everything else (incl. unknown URLs → static 404) is served by the free asset layer.
+**Add new dynamic routes to that list** or browsers will get the static 404.
+
+Gotchas: `returning` is a reserved word in SQLite (column is `repeat_visitor`). Playwright's headless
+UA and `navigator.webdriver` are treated as bots — e2e tests use `asRealVisitor()` + `REAL_UA`.
+
 Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 `request.cf` via `Astro.request.cf`; `waitUntil` via `Astro.locals.cfContext`.
 
@@ -67,7 +74,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 1. ✅ Scaffold + content
 2. ✅ Design + sections
 3. ✅ GitHub integration (daily refresh = scheduled GitHub Actions deploy, added in phase 9)
-4. Tracking endpoint + storage
+4. ✅ Tracking endpoint + storage
 5. Notifications
 6. Dashboard
 7. Contact form
