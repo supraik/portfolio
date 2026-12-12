@@ -16,7 +16,8 @@
     "deploy": "astro build && wrangler deploy",
     "test:e2e": "playwright test",
     "test:all": "vitest run && npm run build && playwright test",
-    "fetch:github": "node scripts/fetch-github.mjs"
+    "fetch:github": "node scripts/fetch-github.mjs",
+    "images": "node scripts/make-images.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",

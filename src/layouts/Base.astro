@@ -2,10 +2,14 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../content/site';
+import { profile, site } from '../content/site';
+import { jsonLdScript, personJsonLd } from '../lib/seo';
 
-interface Props { title?: string; description?: string; noindex?: boolean; track?: boolean }
-const { title = site.title, description = site.description, noindex = false, track = true } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; track?: boolean; person?: boolean }
+const { title = site.title, description = site.description, noindex = false, track = true, person = false } = Astro.props;
+const siteUrl = (Astro.site ?? new URL(Astro.url.origin)).toString();
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const ogImage = new URL('/og.png', siteUrl).toString();
 ---
 <!doctype html>
 <html lang={site.lang} data-theme="dark">
@@ -14,7 +18,25 @@ const { title = site.title, description = site.description, noindex = false, tra
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {!noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <meta property="og:type" content={person ? 'profile' : 'website'} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name} — ${profile.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {person && <script type="application/ld+json" set:html={jsonLdScript(personJsonLd(siteUrl))} />}
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0e13" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f6f2" />
     <!-- Set theme before first paint to avoid a flash of the wrong theme. -->

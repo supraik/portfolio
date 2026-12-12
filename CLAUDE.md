@@ -27,6 +27,7 @@ and a password-protected dashboard. **Everything must stay on free tiers.**
 | `npm run test:all` | unit tests → build → e2e |
 | `npm run db:migrate:local` / `:remote` | apply D1 migrations |
 | `npm run types` | regenerate `worker-configuration.d.ts` after editing `wrangler.jsonc` |
+| `npm run images` | regenerate `public/og.png`, `apple-touch-icon.png`, `favicon.ico` from `site.ts` (name/role) |
 | `npm run deploy` | build + `wrangler deploy` |
 
 ## Directory map
@@ -86,7 +87,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 5. ✅ Notifications (email via Resend, optional Telegram, caps, digest, TEST_MODE)
 6. ✅ Dashboard (login, tiles, charts, live visits, health + test alert)
 7. ✅ Contact form (`/api/contact`: honeypot + fill-time trap, Turnstile, per-IP + daily caps, reply-to alert, dashboard Messages)
-8. SEO / performance / accessibility pass
+8. ✅ SEO / performance / accessibility (canonical, OG/Twitter, Person JSON-LD, robots.txt, icons, `_headers`; Lighthouse mobile 100/100/100/100 on / and /privacy/)
 9. Deployment config + README + COSTS
 
 ## Open TODOs / questions for Supratik
