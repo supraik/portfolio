@@ -19,7 +19,7 @@ and a password-protected dashboard. **Everything must stay on free tiers.**
 | | |
 |---|---|
 | `npm run dev` | `wrangler types` + `astro dev` (workerd runtime, local D1) |
-| `npm run build` | production build into `dist/` |
+| `npm run build` | fetch GitHub repos (cached fallback; `SKIP_GITHUB_FETCH=1` for offline) + production build into `dist/` |
 | `npm run preview` | build + `wrangler dev` (closest to production) |
 | `npm run check` | `astro check` (types) |
 | `npm test` | Vitest unit/integration tests |
@@ -66,7 +66,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 ## Phases
 1. ✅ Scaffold + content
 2. ✅ Design + sections
-3. GitHub integration
+3. ✅ GitHub integration (daily refresh = scheduled GitHub Actions deploy, added in phase 9)
 4. Tracking endpoint + storage
 5. Notifications
 6. Dashboard

@@ -1,0 +1,426 @@
+{
+  "fetchedAt": "2026-12-12T09:01:26.330Z",
+  "username": "supraik",
+  "repos": [
+    {
+      "name": "work_tracker",
+      "description": null,
+      "language": "TypeScript",
+      "stars": 0,
+      "pushedAt": "2026-11-29T18:31:04Z",
+      "url": "https://github.com/supraik/work_tracker",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Agent-Memory",
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2026-11-29T18:19:02Z",
+      "url": "https://github.com/supraik/Agent-Memory",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "portfolio",
+      "description": null,
+      "language": "TypeScript",
+      "stars": 0,
+      "pushedAt": "2026-11-25T17:46:10Z",
+      "url": "https://github.com/supraik/portfolio",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "dynamic-workload-router",
+      "description": "Real-time, resource-aware dynamic workload offloader across the Edge–Fog–Cloud continuum to prevent edge node saturation and optimize latency/cloud cost",
+      "language": "Python",
+      "stars": 0,
+      "pushedAt": "2026-11-21T20:37:51Z",
+      "url": "https://github.com/supraik/dynamic-workload-router",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "Surprise",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-10-20T18:27:42Z",
+      "url": "https://github.com/supraik/Surprise",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "scrapper-frontend-service",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-09-20T17:02:37Z",
+      "url": "https://github.com/supraik/scrapper-frontend-service",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "scrapper-backend-service",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-09-20T16:22:47Z",
+      "url": "https://github.com/supraik/scrapper-backend-service",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "scrapper-frontend",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-09-20T12:12:34Z",
+      "url": "https://github.com/supraik/scrapper-frontend",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "RAG-based-Medical-Chatbot",
+      "description": "This project demonstrates rag based medical chatbot",
+      "language": "Python",
+      "stars": 0,
+      "pushedAt": "2026-09-10T06:43:06Z",
+      "url": "https://github.com/supraik/RAG-based-Medical-Chatbot",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Mygit",
+      "description": " A lightweight, educational Git-like version control system implemented with a C++ CLI and a Go server.  Implements core VCS commands (init, add, commit, branch, merge, push, pull, remote, status) and content-addressable hashing to demonstrate distributed version-control internals and workflows.",
+      "language": "C++",
+      "stars": 0,
+      "pushedAt": "2026-08-30T06:22:09Z",
+      "url": "https://github.com/supraik/Mygit",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Sql-query-to-Nosql-query",
+      "description": "SQL-to-MongoDB transpiler library built in Python that translates standard SQL queries into MongoDB query ",
+      "language": "Python",
+      "stars": 0,
+      "pushedAt": "2026-05-05T15:22:13Z",
+      "url": "https://github.com/supraik/Sql-query-to-Nosql-query",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "GladdenAction",
+      "description": null,
+      "language": "Python",
+      "stars": 1,
+      "pushedAt": "2026-05-05T07:44:35Z",
+      "url": "https://github.com/supraik/GladdenAction",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "finance_buddy",
+      "description": "Project that  assist user to take financial decision",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2026-04-05T17:19:02Z",
+      "url": "https://github.com/supraik/finance_buddy",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "hive",
+      "description": "Outcome driven agent development framework that evolves",
+      "language": null,
+      "stars": 1,
+      "pushedAt": "2026-02-07T04:35:09Z",
+      "url": "https://github.com/supraik/hive",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "http-server-cpp",
+      "description": "This project implements an HTTP server in C/C++ that handles client requests over TCP, supports basic routing, serves static files using the GET method, and parses HTTP requests manually to build a lightweight, low-level web communication backend",
+      "language": "C++",
+      "stars": 13,
+      "pushedAt": "2026-01-28T17:34:35Z",
+      "url": "https://github.com/supraik/http-server-cpp",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Freelance-Portfolio",
+      "description": "Freelance portfolio",
+      "language": "TypeScript",
+      "stars": 0,
+      "pushedAt": "2026-01-25T17:41:00Z",
+      "url": "https://github.com/supraik/Freelance-Portfolio",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Music-Genre-Classifier",
+      "description": "A machine learning project that classifies music into 10 genres using the GTZAN dataset, comparing Random Forest, XGBoost, and Neural Networks with automated hyperparameter tuning. It evaluates the impact of 3-second vs 30-second audio segments on accuracy and achieves up to 87.5% accuracy on longer clips",
+      "language": "Python",
+      "stars": 0,
+      "pushedAt": "2026-01-23T17:27:48Z",
+      "url": "https://github.com/supraik/Music-Genre-Classifier",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Behavior-Based-Suspicious-Process-Detector",
+      "description": "A behavior-based host monitoring system that detects suspicious process activity by analyzing CPU and memory usage patterns over time using unsupervised anomaly detection (Isolation Forest).",
+      "language": "Rust",
+      "stars": 0,
+      "pushedAt": "2026-01-16T12:34:42Z",
+      "url": "https://github.com/supraik/Behavior-Based-Suspicious-Process-Detector",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "TicTacToe",
+      "description": "A modern Tic Tac Toe Android app built with Kotlin and Jetpack Compose, following Clean Architecture and MVVM. It supports Human vs Human and Human vs Computer modes with selectable AI difficulty using the Strategy Pattern, and features a reactive, state-driven UI with lifecycle-aware ViewModels",
+      "language": "Kotlin",
+      "stars": 0,
+      "pushedAt": "2026-01-05T16:02:33Z",
+      "url": "https://github.com/supraik/TicTacToe",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "SMART-ROCKET",
+      "description": "A genetic algorithm simulation where rockets evolve over generations to navigate obstacles and reach a target. Watch as natural selection, crossover, and mutation combine to create increasingly intelligent pathfinding behavior in real-time using Python and Pygame.",
+      "language": "Python",
+      "stars": 0,
+      "pushedAt": "2026-01-03T13:12:10Z",
+      "url": "https://github.com/supraik/SMART-ROCKET",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "ChatSecure-Plaintext-vs-Encrypted-Messages-in-Wireshark",
+      "description": "This project demonstrates a simple multi-client chat application in Python, featuring both plaintext and encrypted communication modes. The primary goal is to showcase network packet visibility using Wireshark, allowing you to observe how messages appear in plaintext (readable) versus encrypted (gibberish) forms",
+      "language": "Python",
+      "stars": 1,
+      "pushedAt": "2025-11-09T10:51:51Z",
+      "url": "https://github.com/supraik/ChatSecure-Plaintext-vs-Encrypted-Messages-in-Wireshark",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "HaleAI",
+      "description": "RAG based project for answering general medical queries",
+      "language": null,
+      "stars": 1,
+      "pushedAt": "2025-10-25T16:59:26Z",
+      "url": "https://github.com/supraik/HaleAI",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "first-contributions",
+      "description": "🚀✨ Help beginners to contribute to open source projects",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2025-10-25T13:10:13Z",
+      "url": "https://github.com/supraik/first-contributions",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "code-contributions",
+      "description": "🚀✨ Learn how to make code contributions to open source projects",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2025-10-23T07:35:31Z",
+      "url": "https://github.com/supraik/code-contributions",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "Medical_Chatbot",
+      "description": null,
+      "language": "Jupyter Notebook",
+      "stars": 0,
+      "pushedAt": "2025-09-24T16:10:12Z",
+      "url": "https://github.com/supraik/Medical_Chatbot",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "CF-TestCase-Numberer",
+      "description": "TestCase Numberer for Codeforces adds line numbers and borders to test case inputs/outputs, aiding debugging of large files. Built with HTML, CSS, JS, JSON.",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2025-07-07T09:05:25Z",
+      "url": "https://github.com/supraik/CF-TestCase-Numberer",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "DMRC-cpp",
+      "description": null,
+      "language": "C++",
+      "stars": 0,
+      "pushedAt": "2025-07-04T07:30:33Z",
+      "url": "https://github.com/supraik/DMRC-cpp",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "URL-shortener",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2025-04-09T17:58:25Z",
+      "url": "https://github.com/supraik/URL-shortener",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "TODO-Application---Built-with-React",
+      "description": "A simple and fully functional TODO application built entirely with React. This project is created for learning purposes, focusing on React fundamentals such as state management, component structure, and user interface design.",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2025-01-14T16:23:22Z",
+      "url": "https://github.com/supraik/TODO-Application---Built-with-React",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "nanoGPT",
+      "description": "The simplest, fastest repository for training/finetuning medium-sized GPTs.",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2024-12-09T23:53:04Z",
+      "url": "https://github.com/supraik/nanoGPT",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "Optica-Hack-Fest",
+      "description": "A friendly repository to contribute of Hacktober fest",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2024-10-29T17:17:35Z",
+      "url": "https://github.com/supraik/Optica-Hack-Fest",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "Github-Session",
+      "description": null,
+      "language": "HTML",
+      "stars": 0,
+      "pushedAt": "2024-09-22T17:41:15Z",
+      "url": "https://github.com/supraik/Github-Session",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "homework",
+      "description": "beginner assignment ",
+      "language": "HTML",
+      "stars": 0,
+      "pushedAt": "2024-09-22T15:48:30Z",
+      "url": "https://github.com/supraik/homework",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "hw1",
+      "description": "this remo contains homeworks of club optica",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2024-09-22T15:34:56Z",
+      "url": "https://github.com/supraik/hw1",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "build-your-own-x",
+      "description": "Master programming by recreating your favorite technologies from scratch.",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2024-09-03T14:39:35Z",
+      "url": "https://github.com/supraik/build-your-own-x",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "calculatorNEW",
+      "description": "Simple Calculator written in html css and javaScript",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2024-07-12T11:40:02Z",
+      "url": "https://github.com/supraik/calculatorNEW",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "CalculatorOG",
+      "description": "Created a calculator for solving basic operations",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2024-07-10T14:15:08Z",
+      "url": "https://github.com/supraik/CalculatorOG",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "miniProject",
+      "description": "Front page of the website written in html and css",
+      "language": "HTML",
+      "stars": 0,
+      "pushedAt": "2024-07-04T16:53:03Z",
+      "url": "https://github.com/supraik/miniProject",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "calculator",
+      "description": "improvising the code calculator",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2024-07-04T12:56:52Z",
+      "url": "https://github.com/supraik/calculator",
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "project2",
+      "description": null,
+      "language": "HTML",
+      "stars": 0,
+      "pushedAt": "2024-06-23T14:39:55Z",
+      "url": "https://github.com/supraik/project2",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "spotifyCLONE",
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2023-10-02T11:51:35Z",
+      "url": "https://github.com/supraik/spotifyCLONE",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Nasha-Mukth",
+      "description": "It is a webPage with the aim of Nasha-Mukhti (de-addiction).",
+      "language": "HTML",
+      "stars": 0,
+      "pushedAt": "2023-09-23T11:11:27Z",
+      "url": "https://github.com/supraik/Nasha-Mukth",
+      "fork": false,
+      "archived": false
+    }
+  ]
+}

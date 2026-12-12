@@ -155,6 +155,25 @@ test.describe('home page', () => {
   });
 });
 
+test.describe('github integration', () => {
+  test('renders showcase repo cards with links and metadata', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('.gh__card');
+    await expect(cards).toHaveCount(6);
+    await expect(cards.first().locator('a')).toHaveAttribute('href', 'https://github.com/supraik/http-server-cpp');
+    await expect(cards.first()).toContainText('C++');
+    for (const a of await page.locator('.gh__card a').all()) {
+      await expect(a).toHaveAttribute('href', /^https:\/\/github\.com\/supraik\//);
+    }
+  });
+
+  test('featured projects are not repeated as cards', async ({ page }) => {
+    await page.goto('/');
+    const names = await page.locator('.gh__name').allTextContents();
+    for (const f of ['Mygit', 'RAG-based-Medical-Chatbot', 'SMART-ROCKET']) expect(names.map((n) => n.trim())).not.toContain(f);
+  });
+});
+
 test.describe('other pages', () => {
   test('privacy page renders without a11y violations', async ({ page }) => {
     await page.goto('/privacy');

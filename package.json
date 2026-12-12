@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "wrangler types && astro dev",
-    "build": "astro build",
+    "build": "node scripts/fetch-github.mjs && astro build",
     "preview": "astro build && wrangler dev",
     "check": "astro check",
     "test": "vitest run",
@@ -15,7 +15,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply portfolio-analytics --remote",
     "deploy": "astro build && wrangler deploy",
     "test:e2e": "playwright test",
-    "test:all": "vitest run && astro build && playwright test"
+    "test:all": "vitest run && npm run build && playwright test",
+    "fetch:github": "node scripts/fetch-github.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",

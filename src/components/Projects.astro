@@ -2,7 +2,14 @@
 import SectionHead from './SectionHead.astro';
 import Icon from './Icon.astro';
 import Text from './Text.astro';
-import { featuredProjects } from '../content/site';
+import GitHubCards from './GitHubCards.astro';
+import { featuredProjects, github } from '../content/site';
+import { findRepo, validateConfig, type GitHubData } from '../lib/github';
+import data from '../data/github.json';
+
+const gh = data as GitHubData;
+const featuredRepos = featuredProjects.flatMap((p) => (p.repo ? [p.repo] : []));
+for (const issue of validateConfig(gh, github, featuredRepos)) console.warn(`[projects] ${issue.message}`);
 ---
 <section id="projects" class="section" aria-labelledby="projects-title">
   <div class="container">
@@ -12,6 +19,12 @@ import { featuredProjects } from '../content/site';
         <li class="project card">
           <div class="project__head">
             <h3 class="project__name">{p.name}</h3>
+            {(() => {
+              const r = findRepo(gh, p.repo);
+              return r && r.stars > 0 && (
+                <span class="project__stars mono"><Icon name="star" />{r.stars}<span class="visually-hidden"> GitHub stars</span></span>
+              );
+            })()}
             <span class="project__date mono">{p.date}</span>
           </div>
           <p class="project__summary"><Text value={p.summary} /></p>
@@ -32,7 +45,7 @@ import { featuredProjects } from '../content/site';
         </li>
       ))}
     </ul>
-    <slot />
+    <GitHubCards />
   </div>
 </section>
 
@@ -41,6 +54,8 @@ import { featuredProjects } from '../content/site';
   .project { padding: clamp(1.25rem, 3vw, 1.75rem); display: grid; gap: 0.9rem; }
   .project__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; }
   .project__name { font-size: 1.3rem; }
+  .project__stars { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; color: var(--text-muted); }
+  .project__stars :global(svg) { width: 0.85rem; height: 0.85rem; color: var(--warn); }
   .project__date { margin-left: auto; font-size: 0.8rem; color: var(--text-faint); }
   .project__summary { margin: 0; color: var(--text); font-size: 1.05rem; }
   .project__points { padding-left: 1.1rem; color: var(--text-muted); font-size: 0.97rem; }
