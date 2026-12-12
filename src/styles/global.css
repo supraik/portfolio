@@ -29,6 +29,7 @@
   --accent-strong: #8be6c0;
   --accent-ink: #062018;   /* text on accent background */
   --warn: #f0b451;
+  --danger: #ff8f8f;       /* 8.3:1 on --bg-raised */
   --todo-bg: #3a2a07;
   --todo-text: #ffd27a;
   --focus: #8be6c0;
@@ -51,6 +52,7 @@
   --accent-strong: #08573e;
   --accent-ink: #ffffff;
   --warn: #8a5a00;
+  --danger: #b42318;       /* 6.6:1 on --bg-raised */
   --todo-bg: #fff1c9;
   --todo-text: #6b4500;
   --focus: #0b6e4f;

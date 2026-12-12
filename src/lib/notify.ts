@@ -39,6 +39,7 @@ async function sendEmail(env: Env_, msg: Message): Promise<Delivery> {
         subject: msg.subject,
         text: msg.text,
         html: msg.html,
+        ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });

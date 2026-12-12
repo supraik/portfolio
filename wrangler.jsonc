@@ -34,6 +34,8 @@
     "INGEST_MAX_EVENTS_PER_DAY": "12000",
     "RETENTION_DAYS": "90",
     "HIGH_INTENT_MIN_SECONDS": "90",
+    // Max contact-form messages accepted per UTC day (protects the email quota)
+    "CONTACT_MAX_PER_DAY": "20",
     // Public URL of the site (used for the dashboard link in alert emails)
     "SITE_URL": ""
   }

@@ -16,7 +16,8 @@ import { profile } from '../content/site';
       <li>Device type, browser and operating system, derived from the user-agent string.</li>
       <li>Clicks on the resume download, GitHub, LinkedIn, email and project links.</li>
       <li>A random visitor ID stored in your browser's local storage, used only to tell new visits from returning ones. You can clear it at any time by clearing site data.</li>
-      <li>Messages you choose to send through the contact form.</li>
+      <li>Messages you choose to send through the contact form (your name, email and message), so I can reply. The form uses
+        <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a> to block spam.</li>
     </ul>
 
     <h2>What is not collected</h2>
@@ -30,7 +31,7 @@ import { profile } from '../content/site';
     <p>If your browser sends <strong>Do Not Track</strong> or <strong>Global Privacy Control</strong>, the analytics script does not send anything at all.</p>
 
     <h2>Retention</h2>
-    <p>Detailed visit records are automatically deleted after 90 days.</p>
+    <p>Detailed visit records and contact messages are automatically deleted after 90 days.</p>
 
     <h2>Contact</h2>
     <p>Questions or deletion requests: <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>

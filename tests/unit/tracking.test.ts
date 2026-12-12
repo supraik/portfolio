@@ -175,7 +175,7 @@ describe('intent scoring', () => {
 
 describe('readConfig', () => {
   it('uses defaults and rejects garbage', () => {
-    expect(readConfig({})).toEqual({ alertMode: 'realtime', alertMaxPerHour: 15, alertMaxPerDay: 60, ingestMaxPerDay: 12000, retentionDays: 90, highIntentMinSeconds: 90 });
+    expect(readConfig({})).toEqual({ alertMode: 'realtime', alertMaxPerHour: 15, alertMaxPerDay: 60, ingestMaxPerDay: 12000, retentionDays: 90, highIntentMinSeconds: 90, contactMaxPerDay: 20 });
     expect(readConfig({ ALERT_MODE: 'digest', ALERT_MAX_PER_DAY: 'lots', RETENTION_DAYS: '-1' })).toMatchObject({ alertMode: 'digest', alertMaxPerDay: 60, retentionDays: 90 });
     expect(readConfig({ ALERT_MODE: 'weird' }).alertMode).toBe('realtime');
   });

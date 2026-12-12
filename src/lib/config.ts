@@ -8,6 +8,7 @@ export type AppConfig = {
   ingestMaxPerDay: number;
   retentionDays: number;
   highIntentMinSeconds: number;
+  contactMaxPerDay: number;
 };
 
 const num = (v: unknown, d: number, min = 0, max = 1_000_000) => {
@@ -24,6 +25,7 @@ export function readConfig(env: Record<string, unknown>): AppConfig {
     ingestMaxPerDay: num(env.INGEST_MAX_EVENTS_PER_DAY, 12_000, 0, 90_000),
     retentionDays: num(env.RETENTION_DAYS, 90, 1, 3650),
     highIntentMinSeconds: num(env.HIGH_INTENT_MIN_SECONDS, 90, 5, 3600),
+    contactMaxPerDay: num(env.CONTACT_MAX_PER_DAY, 20, 0, 1000),
   };
 }
 

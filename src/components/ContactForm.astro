@@ -1,0 +1,206 @@
+---
+/**
+ * Contact form → POST /api/contact (JSON). Needs JavaScript (Turnstile does too);
+ * without JS the email/LinkedIn links beside it remain the way to get in touch.
+ */
+import { CONTACT_LIMITS } from '../lib/contact';
+
+// Public key, safe to expose. Defaults to Cloudflare's always-pass TEST key (dev only).
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+---
+<form class="cform card" id="contact-form" data-sitekey={siteKey} novalidate aria-labelledby="cform-title">
+  <h3 class="cform__title" id="cform-title">Send a message</h3>
+
+  <div class="cform__field">
+    <label for="cf-name">Name</label>
+    <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength={CONTACT_LIMITS.name} aria-describedby="cf-name-err" />
+    <p class="cform__err" id="cf-name-err" data-err="name"></p>
+  </div>
+
+  <div class="cform__field">
+    <label for="cf-email">Email</label>
+    <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength={CONTACT_LIMITS.email} aria-describedby="cf-email-err" />
+    <p class="cform__err" id="cf-email-err" data-err="email"></p>
+  </div>
+
+  <div class="cform__field">
+    <label for="cf-message">Message</label>
+    <textarea id="cf-message" name="message" rows="5" required minlength={CONTACT_LIMITS.minMessage} maxlength={CONTACT_LIMITS.message} aria-describedby="cf-message-err cf-count"></textarea>
+    <p class="cform__meta"><span class="cform__err" id="cf-message-err" data-err="message"></span><span class="muted mono" id="cf-count">0 / {CONTACT_LIMITS.message}</span></p>
+  </div>
+
+  <!-- Honeypot: invisible to people, tempting to bots. -->
+  <div class="cform__hp" aria-hidden="true">
+    <label for="cf-website">Website</label>
+    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="cform__ts" id="cf-turnstile"></div>
+
+  <div class="cform__actions">
+    <button class="btn btn--primary" type="submit" id="cf-submit">Send message</button>
+    <p class="cform__status" id="cf-status" role="status" aria-live="polite"></p>
+  </div>
+  <p class="cform__note muted">Your name, email and message are stored for up to 90 days so I can reply — see <a href="/privacy/">privacy</a>. Protected by Cloudflare Turnstile.</p>
+  <noscript><p class="cform__note">This form needs JavaScript — please use the email link instead.</p></noscript>
+</form>
+
+<script>
+  type TS = {
+    render: (el: HTMLElement, o: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+  const w = window as unknown as { turnstile?: TS; __cfTsReady?: () => void };
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  if (form) {
+    const started = Date.now();
+    const box = form.querySelector<HTMLElement>('#cf-turnstile')!;
+    const status = form.querySelector<HTMLElement>('#cf-status')!;
+    const submit = form.querySelector<HTMLButtonElement>('#cf-submit')!;
+    const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
+    const count = form.querySelector<HTMLElement>('#cf-count')!;
+    const max = msg.maxLength;
+    let token = '';
+    let widget: string | undefined;
+    let loading = false;
+
+    const setStatus = (text: string, kind: 'ok' | 'error' | '' = '') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+
+    const renderWidget = () => {
+      if (!w.turnstile || widget !== undefined) return;
+      widget = w.turnstile.render(box, {
+        sitekey: form.dataset.sitekey,
+        size: 'flexible',
+        theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+        callback: (t: string) => { token = t; },
+        'expired-callback': () => { token = ''; },
+        'error-callback': () => { token = ''; setStatus('Verification could not load. Please email me instead.', 'error'); },
+      });
+    };
+
+    const loadTurnstile = () => {
+      if (loading) return;
+      loading = true;
+      w.__cfTsReady = renderWidget;
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__cfTsReady';
+      s.async = true;
+      s.onerror = () => setStatus('Verification could not load. Please email me instead.', 'error');
+      document.head.appendChild(s);
+    };
+
+    // Lazy-load: only when the form is near the viewport or gets focus.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); loadTurnstile(); }
+      }, { rootMargin: '400px' });
+      io.observe(form);
+    } else loadTurnstile();
+    form.addEventListener('focusin', loadTurnstile, { once: true });
+
+    msg.addEventListener('input', () => { count.textContent = `${msg.value.length} / ${max}`; });
+
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((p) => { p.textContent = ''; });
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    };
+    const fieldError = (field: string, text: string) => {
+      const input = form.elements.namedItem(field) as HTMLElement | null;
+      const p = form.querySelector<HTMLElement>(`[data-err="${field}"]`);
+      if (p) p.textContent = text;
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+    };
+
+    // Link the message to the visitor's analytics session (only if tracking is on).
+    const ids = () => {
+      try {
+        if (localStorage.getItem('nt') === '1') return {};
+        const sid = JSON.parse(localStorage.getItem('sid') || 'null');
+        return { sid: sid?.i, vid: localStorage.getItem('vid') || undefined };
+      } catch { return {}; }
+    };
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearErrors();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+      if (!name) return fieldError('name', 'Please enter your name.');
+      if (!/^\S+@\S+\.\S{2,}$/.test(email)) return fieldError('email', 'Please enter a valid email address.');
+      if (message.length < 10) return fieldError('message', 'Message must be at least 10 characters.');
+      if (!token) {
+        loadTurnstile();
+        return setStatus('Please complete the verification check above the button.', 'error');
+      }
+
+      submit.disabled = true;
+      setStatus('Sending…');
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ name, email, message, website: data.get('website') || '', elapsed: Date.now() - started, token, ...ids() }),
+        });
+        const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; field?: string };
+        if (res.ok && out.ok) {
+          form.reset();
+          count.textContent = `0 / ${max}`;
+          setStatus('Thanks! Your message was sent — I will get back to you by email.', 'ok');
+        } else if (out.field) {
+          fieldError(out.field, out.error || 'Please check this field.');
+          setStatus('');
+        } else {
+          setStatus(out.error || 'Something went wrong. Please email me instead.', 'error');
+        }
+      } catch {
+        setStatus('Network error. Please try again or email me instead.', 'error');
+      } finally {
+        submit.disabled = false;
+        token = '';
+        if (w.turnstile && widget !== undefined) w.turnstile.reset(widget);
+      }
+    });
+  }
+</script>
+
+<style>
+  .cform { display: grid; gap: 1rem; padding: 1.25rem; }
+  .cform__title { font-size: 1.1rem; }
+  .cform__field { display: grid; gap: 0.35rem; }
+  .cform label { font-weight: 600; font-size: 0.95rem; }
+  .cform input,
+  .cform textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    min-height: 44px;
+  }
+  .cform textarea { resize: vertical; min-height: 8rem; }
+  .cform input:focus-visible,
+  .cform textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .cform [aria-invalid='true'] { border-color: var(--danger); }
+  .cform__meta { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.85rem; }
+  .cform__err { color: var(--danger); font-size: 0.85rem; min-height: 0; }
+  .cform__err:empty { display: none; }
+  .cform__meta .cform__err:empty { display: inline; }
+  .cform__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .cform__ts:empty { display: none; }
+  .cform__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+  .cform__status { font-size: 0.95rem; }
+  .cform__status[data-kind='ok'] { color: var(--accent); }
+  .cform__status[data-kind='error'] { color: var(--danger); }
+  .cform__note { font-size: 0.85rem; }
+  .cform__note a { color: inherit; text-decoration: underline; }
+</style>

@@ -4,7 +4,8 @@
  */
 import type { SessionRow } from './ingest';
 
-export type Message = { subject: string; text: string; html: string };
+/** `replyTo` lets the owner answer a contact message straight from the alert email. */
+export type Message = { subject: string; text: string; html: string; replyTo?: string };
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -95,6 +96,37 @@ export function intentAlert(input: VisitAlertInput & { action: string }): Messag
   const text = [subject, '', ...pairs.map(([k, v]) => `${k}: ${v}`), input.dashboardUrl ? `\nDashboard: ${input.dashboardUrl}` : ''].join('\n');
   const html = wrap('High-intent action', rows(pairs.map(([k, v]) => [k, esc(v)])), 'Sent once per action per visit.', input.dashboardUrl);
   return { subject, text, html };
+}
+
+export type ContactAlertInput = {
+  name: string;
+  email: string;
+  message: string;
+  country: string | null;
+  session: SessionRow | null;
+  dashboardUrl?: string;
+};
+
+export function contactAlert(c: ContactAlertInput): Message {
+  const s = c.session;
+  const where = s ? place(s) : c.country ? place({ city: null, region: null, country: c.country }) : 'Unknown location';
+  const subject = `✉️ New message from ${c.name.slice(0, 60)}`;
+  const pairs: [string, string][] = [
+    ['When', istTime(new Date())],
+    ['From', `${c.name} <${c.email}>`],
+    ['Where', where],
+  ];
+  if (s) {
+    pairs.push(['Arrived via', s.referrer ? `${s.referrer_source ?? s.referrer_domain} — ${s.referrer}` : 'Direct / unknown']);
+    pairs.push(['Session so far', `${s.pageviews} page(s), ${Math.round(s.visible_ms / 1000)}s visible, ${s.project_views} project click(s)`]);
+  }
+  const text = [subject, '', ...pairs.map(([k, v]) => `${k}: ${v}`), '', c.message, '', 'Reply to this email to answer them.', c.dashboardUrl ? `Dashboard: ${c.dashboardUrl}` : '']
+    .join('\n')
+    .trim();
+  const body =
+    rows(pairs.map(([k, v]) => [k, esc(v)])) +
+    `<blockquote style="margin:12px 0;padding:10px 14px;border-left:3px solid #0b6e4f;background:#f6f7f9;white-space:pre-wrap">${esc(c.message)}</blockquote>`;
+  return { subject, text, html: wrap('New contact message', body, 'Reply to this email to answer them directly.', c.dashboardUrl), replyTo: c.email };
 }
 
 export function capNotice(kind: 'hour' | 'day', limit: number, dashboardUrl?: string): Message {

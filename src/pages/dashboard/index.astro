@@ -106,6 +106,24 @@ const countryLabel = (c: string) => `${flag(c)} ${c}`.trim();
         )}
       </section>
 
+      <section class="panel card" aria-labelledby="msg-title" id="messages">
+        <h2 class="panel__title" id="msg-title">✉️ Messages <span class="muted">· last {range} days</span></h2>
+        {data.messages.length === 0 ? <p class="panel__empty">No messages yet.</p> : (
+          <ul class="msgs">
+            {data.messages.map((m) => (
+              <li>
+                <p class="msgs__head">
+                  <strong>{m.name}</strong>
+                  <a href={`mailto:${m.email}`}>{m.email}</a>
+                  <span class="muted mono nowrap">{istTime(m.ts)}{m.country ? ` · ${countryLabel(m.country)}` : ''}</span>
+                </p>
+                <p class="msgs__body">{m.message}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <div class="grid">
         <div class="card"><RankList title="Top pages" rows={data.topPages} /></div>
         <div class="card"><RankList title="Referrers" rows={data.referrers} /></div>
@@ -219,6 +237,12 @@ const countryLabel = (c: string) => `${flag(c)} ${c}`.trim();
   .hi { list-style: none; display: grid; gap: 0.5rem; font-size: 0.9rem; }
   .hi li { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
   .hi__why { color: var(--warn); }
+
+  .msgs { list-style: none; display: grid; gap: 0.75rem; font-size: 0.9rem; }
+  .msgs li { padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .msgs__head { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; margin-bottom: 0.35rem; }
+  .msgs__head a { color: var(--accent); overflow-wrap: anywhere; }
+  .msgs__body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-muted); max-width: 75ch; }
 
   .health { display: grid; gap: 0.4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin: 0 0 1rem; font-size: 0.9rem; }
   .health div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.75rem; }

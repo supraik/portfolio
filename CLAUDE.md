@@ -47,6 +47,10 @@ client `public/t.js` (sendBeacon, DNT/GPC + owner opt-out respected)
   overflow goes to the digest
 → crons: daily digest (09:00 IST) and retention cleanup (`RETENTION_DAYS`, default 90).
 
+Contact form: `ContactForm.astro` (lazy-loads Turnstile) → `POST /api/contact` → `src/lib/contact.ts`.
+Contact alerts bypass the visit-alert caps but have their own `CONTACT_MAX_PER_DAY`. In TEST_MODE the
+Turnstile dummy token `XXXX.DUMMY.TOKEN.XXXX` passes offline; e2e stubs the Turnstile script.
+
 Routing: `wrangler.jsonc` `assets.run_worker_first` sends only `/api/*`, `/optout/*`, `/dashboard*`
 to the Worker; everything else (incl. unknown URLs → static 404) is served by the free asset layer.
 **Add new dynamic routes to that list** or browsers will get the static 404.
@@ -81,7 +85,7 @@ Bindings are accessed with `import { env } from 'cloudflare:workers'`;
 4. ✅ Tracking endpoint + storage
 5. ✅ Notifications (email via Resend, optional Telegram, caps, digest, TEST_MODE)
 6. ✅ Dashboard (login, tiles, charts, live visits, health + test alert)
-7. Contact form
+7. ✅ Contact form (`/api/contact`: honeypot + fill-time trap, Turnstile, per-IP + daily caps, reply-to alert, dashboard Messages)
 8. SEO / performance / accessibility pass
 9. Deployment config + README + COSTS
 

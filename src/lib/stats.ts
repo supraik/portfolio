@@ -28,6 +28,7 @@ export type DashboardData = {
   ctas: Count[];
   highIntent: (SessionRow & { reasons: string[] })[];
   recent: SessionRow[];
+  messages: { id: number; ts: string; name: string; email: string; message: string; country: string | null; session_id: string | null }[];
   health: {
     alertsToday: number;
     ingestToday: number;
@@ -44,7 +45,7 @@ export async function dashboardData(db: D1Database, range: Range, now = new Date
   const since = new Date(now.getTime() - range * 86_400_000).toISOString();
   const today = now.toISOString().slice(0, 10);
   const q = (sql: string) => db.prepare(sql).bind(since);
-  const [totals, daily, pages, refs, countries, devices, browsers, ctas, hi, recent] = await db.batch([
+  const [totals, daily, pages, refs, countries, devices, browsers, ctas, hi, recent, messages] = await db.batch([
     q(`SELECT COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS sessions, COALESCE(SUM(pageviews), 0) AS pageviews,
               COALESCE(SUM(high_intent), 0) AS highIntent, COALESCE(ROUND(AVG(visible_ms) / 1000.0), 0) AS avgVisibleSec,
               COALESCE(SUM(CASE WHEN repeat_visitor = 0 THEN 1 ELSE 0 END), 0) AS newVisitors
@@ -60,6 +61,7 @@ export async function dashboardData(db: D1Database, range: Range, now = new Date
        FROM events WHERE type = 'click' AND ts >= ?1 GROUP BY label ORDER BY n DESC LIMIT 12`),
     q(`SELECT * FROM sessions WHERE high_intent = 1 AND started_at >= ?1 ORDER BY started_at DESC LIMIT 25`),
     db.prepare('SELECT * FROM sessions ORDER BY last_seen DESC LIMIT 25'),
+    q(`SELECT id, ts, name, email, message, country, session_id FROM messages WHERE ts >= ?1 ORDER BY id DESC LIMIT 20`),
   ]);
 
   const [alertsToday, ingestToday, failed, lastAlert, lastDigest, errors] = await db.batch([
@@ -93,6 +95,7 @@ export async function dashboardData(db: D1Database, range: Range, now = new Date
     ctas: counts(ctas.results),
     highIntent: (hi.results as SessionRow[]).map((s) => ({ ...s, reasons: scoreIntent(s).labels })),
     recent: recent.results as SessionRow[],
+    messages: messages.results as DashboardData['messages'],
     health: {
       alertsToday: first<{ n: number }>(alertsToday)?.n ?? 0,
       ingestToday: first<{ n: number }>(ingestToday)?.n ?? 0,
